@@ -1,0 +1,125 @@
+﻿<Window x:Class="TypingTutor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:TypingTutor"
+        mc:Ignorable="d"
+        Title="Тренажёр печати" Height="450" Width="800"
+        Background="#323437"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Consolas">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="BgColor" Color="#323437"/>
+        <SolidColorBrush x:Key="MainColor" Color="#e2b714"/>
+        <SolidColorBrush x:Key="CaretColor" Color="LightGreen"/>
+        <SolidColorBrush x:Key="SubColor" Color="#646669"/>
+        <SolidColorBrush x:Key="TextColor" Color="#d1d0c5"/>
+        <SolidColorBrush x:Key="ErrorColor" Color="#ca4754"/>
+
+        <Style x:Key="LangButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource SubColor}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" Padding="5,2">
+                            <ContentPresenter HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="40">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- Header -->
+            <RowDefinition Height="*"/>
+            <!-- Text Area -->
+            <RowDefinition Height="Auto"/>
+            <!-- Footer -->
+        </Grid.RowDefinitions>
+
+        <!-- 1. ВЕРХНЯЯ ПАНЕЛЬ (Header) -->
+        <Grid Grid.Row="0" Margin="10,0,10,0">
+            <!-- Статистика слева -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                <StackPanel Margin="0,0,40,0">
+                    <TextBlock Text="Wpm" FontSize="14" Foreground="{StaticResource SubColor}"/>
+                    <TextBlock x:Name="WpmDisplay" Text="0" FontSize="36" FontWeight="Bold" Foreground="{StaticResource MainColor}"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="Acc" FontSize="14" Foreground="{StaticResource SubColor}"/>
+                    <TextBlock x:Name="ErrorsDisplay" Text="0" FontSize="36" FontWeight="Bold" Foreground="{StaticResource ErrorColor}"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- ТАЙМЕР ПО ЦЕНТРУ -->
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,0">
+                <TextBlock x:Name="TimerDisplay" Text="0.0s" FontSize="36" FontWeight="Bold" Foreground="{StaticResource MainColor}"/>
+            </StackPanel>
+
+            <!-- Языки и ESC в правом верхнем углу -->
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Русский" Click="SetRussian" FontSize="14" Style="{StaticResource LangButtonStyle}"/>
+                    <TextBlock Text=" " VerticalAlignment="Center"/>
+                    <Button Content="Английский" Click="SetEnglish" FontSize="14" Style="{StaticResource LangButtonStyle}"/>
+                </StackPanel>
+
+                <Border BorderBrush="{StaticResource SubColor}" 
+                BorderThickness="0,1,0,0" 
+                Margin="0,5" 
+                Opacity="0.2" 
+                Width="150" 
+                HorizontalAlignment="Right" Height="2"/>
+
+                <TextBlock Text="ESC - Сброс" 
+                   FontSize="14" 
+                   Foreground="{StaticResource SubColor}" 
+                   HorizontalAlignment="Center" 
+                   Margin="0,0,5,0"
+                   Opacity="0.8"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- 2. ЦЕНТРАЛЬНАЯ ОБЛАСТЬ -->
+        <Grid Grid.Row="1" VerticalAlignment="Center">
+            <Border Background="#2c2e31" CornerRadius="15" Padding="40" MaxWidth="850" BorderBrush="#3e4246" BorderThickness="1">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="25" Color="Black" Opacity="0.3" ShadowDepth="8"/>
+                </Border.Effect>
+                <StackPanel>
+                    <TextBlock x:Name="LayoutWarning" Text="ПРОВЕРЬТЕ РАСКЛАДКУ" HorizontalAlignment="Center" Foreground="{StaticResource ErrorColor}" FontSize="14" FontWeight="Bold" Visibility="Collapsed" Margin="0,0,0,20">
+                        <TextBlock.Triggers>
+                            <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                                <BeginStoryboard>
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1.0" To="0.2" Duration="0:0:0.4" AutoReverse="True" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </TextBlock.Triggers>
+                    </TextBlock>
+                    <TextBlock x:Name="TextDisplay" FontSize="26" TextWrapping="Wrap" Foreground="{StaticResource SubColor}" LineHeight="40" FontFamily="Consolas"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- 3. НИЖНЯЯ ПАНЕЛЬ -->
+        <TextBlock Grid.Row="2" Text="начните печатать для старта" HorizontalAlignment="Center" Foreground="{StaticResource SubColor}" FontSize="16" Opacity="0.5" Margin="0,20,0,0"/>
+    </Grid>
+</Window>
